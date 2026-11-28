@@ -4,14 +4,20 @@ plugins {
 }
 
 // Resources are generated at build time, so the repo stays flat:
-// logo.png -> @drawable/logo (app logo + launcher icon), Vazirmatn -> @font/*
+// logo.png -> @drawable/logo (app logo + launcher icon), Vazirmatn -> @font/*, *.kt -> build/gensrc
 def gen = layout.buildDirectory.dir('res').get().asFile
+def src = layout.buildDirectory.dir('gensrc').get().asFile
 tasks.register('prepRes') {
     inputs.file('logo.png')
-    outputs.dir(gen)
+    inputs.files(fileTree(dir: '.', include: '*.kt'))
+    outputs.dirs(gen, src)
     doLast {
         new File(gen, 'drawable').mkdirs()
         new File(gen, 'font').mkdirs()
+        src.mkdirs()
+        file('.').listFiles().findAll { it.name.endsWith('.kt') }.each { k ->
+            k.withInputStream { i -> new File(src, k.name).withOutputStream { it << i } }
+        }
         file('logo.png').withInputStream { i -> new File(gen, 'drawable/logo.png').withOutputStream { it << i } }
         ['Regular', 'Medium', 'Bold'].each { w ->
             def f = new File(gen, "font/vazirmatn_${w.toLowerCase()}.ttf")
@@ -46,7 +52,7 @@ android {
     sourceSets {
         main {
             manifest.srcFile 'AndroidManifest.xml'
-            java.srcDirs = ['.']
+            java.srcDirs = [src]
             res.srcDirs = [gen]
         }
     }
