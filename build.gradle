@@ -19,6 +19,7 @@ tasks.register('prepRes') {
             k.withInputStream { i -> new File(src, k.name).withOutputStream { it << i } }
         }
         file('logo.png').withInputStream { i -> new File(gen, 'drawable/logo.png').withOutputStream { it << i } }
+        new File(gen, 'drawable/ic_stat.xml').text = '''<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24"><path android:fillColor="#FFFFFFFF" android:pathData="M12,2C9,2 7,4.5 7,8V12L5,15V17H19V15L17,12V8C17,4.5 15,2 12,2ZM10,19A2,2 0 0 0 14,19Z"/></vector>''';
         ['Regular', 'Medium', 'Bold'].each { w ->
             def f = new File(gen, "font/vazirmatn_${w.toLowerCase()}.ttf")
             if (f.length() < 50000) {
@@ -37,8 +38,8 @@ android {
         applicationId 'ir.baran.redesign'
         minSdk 21
         targetSdk 34
-        versionCode 1
-        versionName '0.1.0'
+        versionCode 2
+        versionName '0.2.0'
     }
     buildTypes { release { signingConfig signingConfigs.debug } }
     compileOptions {
@@ -62,6 +63,8 @@ dependencies {
     implementation platform('androidx.compose:compose-bom:2024.06.00')
     implementation 'androidx.compose.ui:ui'
     implementation 'androidx.compose.material3:material3'
-    implementation 'androidx.compose.material:material-icons-core'
     implementation 'androidx.activity:activity-compose:1.9.0'
+    implementation 'androidx.fragment:fragment:1.8.1'
+    implementation 'androidx.biometric:biometric:1.1.0'
+    implementation 'androidx.work:work-runtime:2.9.0'
 }
