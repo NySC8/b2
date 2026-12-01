@@ -1,6 +1,9 @@
 name: Android Build
 on:
-  push: { branches: [main], tags: ["v*"] }
+  push:
+    branches: [main]
+    paths-ignore: [config.json, admin.html, README.md]
+    tags: ["v*"]
   pull_request:
   workflow_dispatch:
 permissions: { contents: write }
@@ -11,6 +14,8 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: 17 }
+      - name: Point app at this repo (config.json)
+        run: sed -i "s#OWNER/REPO#${{ github.repository }}#" Core.kt
       - uses: gradle/actions/setup-gradle@v4
         with: { gradle-version: "8.9" }
       - run: gradle assembleRelease --stacktrace
